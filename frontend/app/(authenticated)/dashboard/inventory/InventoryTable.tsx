@@ -5,7 +5,7 @@ import axios from "axios";
 import * as XLSX from "xlsx";
 
 export default function InventoryTable({ items }: { items: any[] }) {
-  const [searchName, setSearchName] = useState("");
+  const [searchLC, setSearchLC] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [filtered, setFiltered] = useState(items);
   const [editingItem, setEditingItem] = useState<any>(null);
@@ -22,19 +22,19 @@ export default function InventoryTable({ items }: { items: any[] }) {
 
   useEffect(() => {
     const filteredData = items.filter((item) => {
-      const nameMatch = item.itemName
+      const lcMatch = item.lcNumber
         .toLowerCase()
-        .includes(searchName.toLowerCase());
+        .includes(searchLC.toLowerCase());
 
       const categoryMatch =
         !categoryFilter ||
         item.category.toLowerCase().includes(categoryFilter.toLowerCase());
 
-      return nameMatch && categoryMatch;
+      return lcMatch && categoryMatch;
     });
 
     setFiltered(filteredData);
-  }, [searchName, categoryFilter, items]);
+  }, [searchLC, categoryFilter, items]);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this item?")) return;
@@ -119,9 +119,9 @@ export default function InventoryTable({ items }: { items: any[] }) {
       <div className="flex flex-wrap items-center gap-4 mb-4">
         <input
           type="text"
-          placeholder="Filter by Item Name"
-          value={searchName}
-          onChange={(e) => setSearchName(e.target.value)}
+          placeholder="Filter by LC Number"
+          value={searchLC}
+          onChange={(e) => setSearchLC(e.target.value)}
           className="border px-3 py-2 rounded"
         />
         <input

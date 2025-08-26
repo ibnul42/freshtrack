@@ -2,9 +2,25 @@ const express = require("express");
 const router = express.Router();
 const Inventory = require("../models/Inventory");
 const ImportRecord = require("../models/ImportRecord");
+const Sell = require("../models/Sell");
+const jwt = require("jsonwebtoken");
+
+// 🔹 Middleware to verify token
+function authMiddleware(req, res, next) {
+  const token = req.cookies.token;
+  if (!token) return res.status(401).json({ error: "Unauthorized" });
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch {
+    return res.status(401).json({ error: "Invalid token" });
+  }
+}
 
 // ✅ Create inventory item
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
   try {
     const {
       userId,
@@ -56,6 +72,33 @@ router.post("/", async (req, res) => {
       importId,
       addedDate: new Date(),
     });
+
+    // ✅ If sold quantity > 0, create a sell record
+    if (safeSold > 0) {
+      try {
+        // Calculate sell details
+        const totalAmount = safeSold * unitPrice;
+        const profitLoss = 0; // No profit/loss for initial inventory sales
+        
+        await Sell.create({
+          userId,
+          inventoryId: item._id,
+          lcNumber: lcNumber || "",
+          buyerName: "Initial Inventory Sale",
+          rate: unitPrice,
+          quantity: safeSold,
+          totalAmount,
+          profitLoss,
+          variety: category || "General",
+          productName: itemName,
+          notes: "Auto-created from inventory initialization",
+          sellDate: new Date(),
+        });
+      } catch (sellError) {
+        console.error("Failed to create sell record:", sellError);
+        // Don't fail the inventory creation if sell record fails
+      }
+    }
 
     res.status(201).json(item);
   } catch (err) {
@@ -197,6 +240,19 @@ router.get("/category/:userId/:category", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to fetch inventory items" });
+  }
+});
+
+// ✅ Get all categories for a user
+router.get("/categories/:userId", async (req, res) => {
+  try {
+    const categories = await Inventory.distinct("category", { 
+      userId: req.params.userId 
+    });
+    res.json(categories.filter(cat => cat && cat.trim() !== ""));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch categories" });
   }
 });
 

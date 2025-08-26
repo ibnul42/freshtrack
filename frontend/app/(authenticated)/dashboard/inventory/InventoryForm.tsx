@@ -126,9 +126,9 @@ export default function InventoryForm({ userId }: { userId: string }) {
       setTouched({});
       
       // Refresh the page after a short delay
-      setTimeout(() => {
-        window.location.reload();
-      }, 1500);
+      // setTimeout(() => {
+      //   window.location.reload();
+      // }, 1500);
     } catch (err: any) {
       setError(err?.response?.data?.error || "Failed to add inventory item.");
     } finally {
@@ -173,7 +173,7 @@ export default function InventoryForm({ userId }: { userId: string }) {
 
         {/* ✅ Category with dropdown and option to add new */}
         <div>
-          <label className="block text-sm font-medium mb-2 text-gray-700">Category</label>
+          <label className="block text-sm font-medium mb-2 text-gray-700">Variety</label>
           <div className="flex">
             <input
               type="text"

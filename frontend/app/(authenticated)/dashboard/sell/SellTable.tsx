@@ -94,7 +94,7 @@ export default function SellTable({ records }: { records: any[] }) {
             <th className="border px-4 py-2">Rate</th>
             <th className="border px-4 py-2">Quantity</th>
             <th className="border px-4 py-2">Total Amount</th>
-            <th className="border px-4 py-2">Profit/Loss</th>
+            <th className="border px-4 py-2">Note</th>
             <th className="border px-4 py-2">Sell Date</th>
             <th className="border px-4 py-2">Actions</th>
           </tr>
@@ -110,13 +110,14 @@ export default function SellTable({ records }: { records: any[] }) {
               <td className="border px-4 py-2">{record.rate}</td>
               <td className="border px-4 py-2">{record.quantity}</td>
               <td className="border px-4 py-2">{record.totalAmount}</td>
-              <td
+              <td className="border px-4 py-2">{record.notes}</td>
+              {/* <td
                 className={`border px-4 py-2 font-bold ${
                   record.profitLoss >= 0 ? "text-green-600" : "text-red-600"
                 }`}
               >
                 {record.profitLoss.toFixed(2)}
-              </td>
+              </td> */}
               <td className="border px-4 py-2">
                 {record.sellDate
                   ? new Date(record.sellDate).toLocaleDateString()
